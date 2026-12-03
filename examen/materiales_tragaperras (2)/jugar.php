@@ -3,14 +3,16 @@ session_start();
 require_once 'bd.php';
 require_once 'funciones.php';
 $con=conectar();
- $listaDef=[];
+
 if($_SERVER['REQUEST_METHOD']==="POST"){
     $_SESSION['tiradas']++;
     $_SESSION['creditos']--;
     $listaDef=emojiAleatorio(emojisDisponibles(NUM_RODILLOS,$_SESSION['frutas']));
-
+    $_SESSION['listaDef']=$listaDef;
 
 }else{
+     $valor=0;
+     $listaDef=[];
     if(!isset($_SESSION['tiradas'])){
         $tiradas=0;
         $_SESSION['tiradas']=$tiradas;
@@ -23,7 +25,17 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         "img/sandia.png","img/uva.png"
     ];
     $_SESSION['frutas']=$frutas;
+    $_SESSION['listaDef']=$_SESSION['frutas'];
+    $frutasCreditos=[
+        "img/cereza.png"=>2,
+        "img/limon.png"=>4,
+        "img/uva.png"=>6,
+        "img/sandia.png"=>10,
+        "Dos iguales"=>1
+    ];
+    $_SESSION['frutaCreditos']=$frutasCreditos;
 }
+
 
 
 
@@ -53,10 +65,9 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
     <div class="contenedor">
         <div>
             <h1>Bienvenido/a, <?= $_SESSION['nom']; ?></h1>
-
             <div class="maquina">
                 <?php
-                    foreach($listaDef as $fruta){
+                    foreach($_SESSION['listaDef'] as $fruta){
 
                 ?>
                 <div class="rodillo"><img src="<?= $fruta; ?>"></div>
@@ -65,25 +76,48 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
                 ?>
             </div>
             <h2 class="gana"></h2>
-
+            <?php
+                $valor=calcularPremio($_SESSION['listaDef'] ?? [],$_SESSION['frutaCreditos']);
+                $texto="";
+                if($valor>1){
+                    $texto="¡TRES IGUALES! Ganas ".$valor." créditos";
+                    $_SESSION['creditos']=$_SESSION['creditos']+$valor;    
+                }elseif ($valor==1){
+                    $texto="Dos Iguales";
+                    $_SESSION['creditos']=$_SESSION['creditos']+$valor;    
+                }else{
+                   $texto="Sin premio";
+                }
+            ?>
+            <p><?= $texto;?></p>
             <form method="post" action="jugar.php">
                 <input type="submit" name="tirar" value="TIRAR">
             </form>
+    
             <form method="post" action="guardar.php">
                 <input type="submit" name="cobrar" value="COBRAR">
             </form>
         </div>
-
         <div>
             <p class="creditos">Créditos: <?= $_SESSION['creditos']; ?></p>
             <p>Tiradas: <?=$_SESSION['tiradas']; ?></p>
             <h3>Tabla de premios</h3>
             <table class="premios">
-                <tr><td><img src="img/cereza.png" alt="cereza"> × 3</td><td></td></tr>
-                <tr><td><img src="img/limon.png" alt="limon"> × 3</td><td></td></tr>
-                <tr><td><img src="img/uva.png" alt="uva"> × 3</td><td></td></tr>
-                <tr><td><img src="img/sandia.png" alt="sandia"> × 3</td><td></td></tr>
-                <tr><td>Dos iguales</td><td></td></tr>
+                <?php
+
+                    foreach($_SESSION['frutaCreditos'] as $clave =>$valor){
+                        if($clave ==="Dos iguales"){        
+                    ?>
+                    <tr><td><?=$clave;?></td><td><?=$valor;?></td></tr>
+                <?php
+                      }else{
+                ?>
+
+                <tr><td><img src="<?= $clave; ?>"> × 3</td><td><?=$valor;?></td></tr>
+                <?php
+                    }
+                    }
+                    ?>
             </table>
         </div>
     </div>
