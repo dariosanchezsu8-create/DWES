@@ -5,6 +5,7 @@ require_once 'funciones.php';
 $con=conectar();
 
 if($_SERVER['REQUEST_METHOD']==="POST"){
+    $listaDef=[];
     $_SESSION['tiradas']++;
     $_SESSION['creditos']--;
     $listaDef=emojiAleatorio(emojisDisponibles(NUM_RODILLOS,$_SESSION['frutas']));
@@ -13,6 +14,7 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
 }else{
      $valor=0;
      $listaDef=[];
+     $_SESSION['listaDef']=$listaDef;
     if(!isset($_SESSION['tiradas'])){
         $tiradas=0;
         $_SESSION['tiradas']=$tiradas;
@@ -25,7 +27,8 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         "img/sandia.png","img/uva.png"
     ];
     $_SESSION['frutas']=$frutas;
-    $_SESSION['listaDef']=$_SESSION['frutas'];
+    $listaDef=array_slice($frutas,0,3);
+    $_SESSION['listaDef']=$listaDef;
     $frutasCreditos=[
         "img/cereza.png"=>2,
         "img/limon.png"=>4,
@@ -36,16 +39,13 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
     $_SESSION['frutaCreditos']=$frutasCreditos;
 }
 
-
-
-
-
 ?>
 
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>Tragaperras - Partida</title>
+    <link rel="stylesheet" href="css.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 40px; }
         .contenedor { display: flex; gap: 60px; align-items: flex-start; }

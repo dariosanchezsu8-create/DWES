@@ -1,4 +1,5 @@
 <?php
+
 function emojisDisponibles(int $num, array $a):array{
     $emojPartido=[];
 
@@ -39,4 +40,13 @@ function calcularPremio(array $tirada , array $premios):int{
         return 0;
 }
 
+function guardarPartida($con,$creditosFinal,$creditosInicial,$partida,$tiradas,$nombreUsu){
+    $balance=$creditosFinal-$creditosInicial;
+    $sql="UPDATE jugadores SET tiradas = tiradas + ?, partidas = partidas + ?, balance = balance + ? WHERE nombre = ?";
+        $stmt=$con->prepare($sql);
+        $stmt->bind_param("iiis",$tiradas,$partida,$balance, $nombreUsu);
+        $stmt->execute();
+    $codigo=$stmt->get_result();
+    return $codigo;
+}
 ?>
