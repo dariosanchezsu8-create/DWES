@@ -1,0 +1,9 @@
+<?php
+define("DB_HOST","localhost");
+define("DB_USER","root");
+define("DB_PASS","");
+define("DB_NAME","subasta_dwes");
+define("MONEDAS_INICIALES",100);
+define("INCREMENTO_PUJA",10);
+define("MAX_RIVAL_EXTRA",15);
+?>
