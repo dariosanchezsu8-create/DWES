@@ -4,16 +4,35 @@ require_once 'conexion.php';
 require_once 'funciones.php';
 $con=conectar();
 $valor=0;
+$ganaLote=false;
 if($_SERVER['REQUEST_METHOD']==="POST"){
+
     if(isset($_POST['btn'])){
         $valor=$_POST['btn'];
+        $datos=asignacion($valor,consultaSql($con));
+        $_SESSION['datosAll']=$datos;
     }
     if(isset($_POST['btnP'])){
+        if($_SESSION['monedas']<=0){
+            echo "Sin monedas"; 
+        }else{
         $_SESSION['puja_monedas']=$_SESSION['puja_monedas']+10;
         $_SESSION['monedas']=$_SESSION['monedas']-10;
-        if($_SESSION['monedas']<=0){
-            echo "Sin monedas";  
+
+        $aleatorio=random_int(0,MAX_RIVAL_EXTRA);
+        $_SESSION['puja_rival']=$_SESSION['puja_rival']+$aleatorio;
+        if($_SESSION['puja_monedas']>$_SESSION['puja_rival'] && $_SESSION['monedas']>=0){
+            $ganaLote=true;
+            $_SESSION['lotesWin']++;
+            $_SESSION['pto']=$_SESSION['pto']+$_SESSION['boni'];
         }
+        }
+        }else{
+            if($_SESSION['lotesWin']==0){
+                $_SESSION['lotesWin']=0;
+            }else{
+                $_SESSION['lotesWin']--;
+            }
     }
 
 }else{
@@ -25,15 +44,29 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
         $loteWin=0;
         $_SESSION['lotesWin']=$loteWin;
     }  
+
     if(!isset($_SESSION['monedas'])){
         $_SESSION['monedas']=MONEDAS_INICIALES;
     } 
     if(!isset($_SESSION['puja_monedas'])){
         $pmonedas=0;
         $_SESSION['puja_monedas']=$pmonedas;
-    } 
-}
-$resultado=consultaSql($con);
+    }
+    
+    if(!isset($_SESSION['boni'])){
+        $_SESSION['boni']=0;
+        }  
+    if(!isset($_SESSION['puja_rival'])){
+        $_SESSION['puja_rival']=0;
+        }
+    if(!isset($_SESSION['imagen'])){
+        $_SESSION['imagen']="";
+        }
+}     
+        $_SESSION['puja_rival']=$_SESSION['datosAll']['precio_base'];
+        $_SESSION['imagen']=$_SESSION['datosAll']['imagen'];
+        $_SESSION['boni']=$_SESSION['datosAll']['bonificacion'];
+$resultado=consultaSql($con);   
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -53,22 +86,23 @@ $resultado=consultaSql($con);
     <div class="contenedor">
         <div>
             <?php
-            $datos=asignacion($valor,consultaSql($con));
             ?>
             <h2>Lote en Subasta Activa:</h2>
-            <img src="<?="img/". $datos['imagen']; ?>" width="130px" height="100px">
-            <p>Bonificacion:<?= $datos['bonificacion']; ?> ptos</p>    
-            <p>Puja Actual Rival: <?= $datos['precio_base']; ?>  monedas</p>    
+            <img src="<?="img/". $_SESSION['imagen']; ?>" width="130px" height="100px">
+            <p>Bonificacion: <?= $_SESSION['boni']; ?> ptos</p>    
+            <p>Puja Actual Rival: <?= $_SESSION['puja_rival']; ?>  monedas</p>    
            
 
             <p>Tu Puja <?= $_SESSION['puja_monedas']; ?> monedas</p>    
             <?php
-                if($_SESSION['monedas']>=0){
+                if($_SESSION['monedas']>0){
+                    if(!$ganaLote){
             ?>
             <form action="" method="POST"> 
                 <button type="submit" name="btnP">PUJAR (+10)</button>
             </form>
             <?php
+                }
                 }
                 ?>
             <form action="cerrar_ronda.php" method="POST">
