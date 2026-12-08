@@ -8,14 +8,18 @@ $ganaLote=false;
 if($_SERVER['REQUEST_METHOD']==="POST"){
 
     if(isset($_POST['btn'])){
+        $_SESSION['puja_monedas']=0;
         $valor=$_POST['btn'];
         $datos=asignacion($valor,consultaSql($con));
         $_SESSION['datosAll']=$datos;
+        $_SESSION['puja_rival']=$_SESSION['datosAll']['precio_base'];
+        $_SESSION['imagen']=$_SESSION['datosAll']['imagen'];
+        $_SESSION['boni']=$_SESSION['datosAll']['bonificacion'];
     }
     if(isset($_POST['btnP'])){
-        if($_SESSION['monedas']<=0){
+         if(!$_SESSION['monedas']>0){
             echo "Sin monedas"; 
-        }else{
+         }
         $_SESSION['puja_monedas']=$_SESSION['puja_monedas']+10;
         $_SESSION['monedas']=$_SESSION['monedas']-10;
 
@@ -25,32 +29,33 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
             $ganaLote=true;
             $_SESSION['lotesWin']++;
             $_SESSION['pto']=$_SESSION['pto']+$_SESSION['boni'];
-        }
-        }
-        }else{
-            if($_SESSION['lotesWin']==0){
-                $_SESSION['lotesWin']=0;
-            }else{
-                $_SESSION['lotesWin']--;
-            }
+    }
     }
 
 }else{
     if(!isset($_SESSION['pto'])){
         $puntos=0;
         $_SESSION['pto']=$puntos;
+    }else{
+        $_SESSION['pto']=0;
     }
     if(!isset($_SESSION['lotesWin'])){
         $loteWin=0;
         $_SESSION['lotesWin']=$loteWin;
+    }else{
+        $_SESSION['lotesWin']=0;
+    }
+    if(!isset($_SESSION['datosAll'])){
+        $_SESSION['datosAll']="";
     }  
-
     if(!isset($_SESSION['monedas'])){
         $_SESSION['monedas']=MONEDAS_INICIALES;
     } 
     if(!isset($_SESSION['puja_monedas'])){
         $pmonedas=0;
         $_SESSION['puja_monedas']=$pmonedas;
+    }else{
+        $_SESSION['puja_monedas']=0;
     }
     
     if(!isset($_SESSION['boni'])){
@@ -62,10 +67,13 @@ if($_SERVER['REQUEST_METHOD']==="POST"){
     if(!isset($_SESSION['imagen'])){
         $_SESSION['imagen']="";
         }
-}     
+    $datos=asignacion($valor,consultaSql($con));
+    $_SESSION['datosAll']=$datos;
         $_SESSION['puja_rival']=$_SESSION['datosAll']['precio_base'];
         $_SESSION['imagen']=$_SESSION['datosAll']['imagen'];
         $_SESSION['boni']=$_SESSION['datosAll']['bonificacion'];
+}     
+
 $resultado=consultaSql($con);   
 ?>
 <!DOCTYPE html>
